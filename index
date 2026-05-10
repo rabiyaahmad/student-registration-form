@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Form</title>
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            background-color: rgb(161, 146, 122);
+        }
+
+        .source {
+            background-color: navajowhite;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px;
+            max-width: 400px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 5px;
+        }
+
+        .cause {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            border-radius: 4px;
+            border: 0px solid rgb(112, 88, 52);
+        }
+
+        h1 {
+            text-align: center;
+            color: rgb(72, 41, 2);
+        }
+
+        button {
+            padding: 9px;
+            width: 500px;
+            background-color: rgb(33, 159, 16);
+            color: rgb(219, 219, 222);
+            cursor: pointer;
+            max-width: 100%;
+            border-radius: 3px;
+            border: none;
+            font-style: normal;
+            font-size: medium;
+        }
+
+        button:disabled {
+            background-color: #aaa;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            color: white;
+            background-color: rgb(57, 170, 57);
+            padding: 20px;
+        }
+
+        .success-message h2 {
+            margin-top: 0px;
+        }
+    </style>
+
+    <script>
+    window.onload = function () {
+        let name        = document.getElementById("Name");
+        let nameerror   = document.getElementById("nameError");
+
+        let email       = document.getElementById("Email");
+        let emailerror  = document.getElementById("emailError");
+
+        let password    = document.getElementById("Password");
+        let passworderror = document.getElementById("passwordError");
+
+        let city        = document.getElementById("City");
+        let cityerror   = document.getElementById("cityError");
+
+        let gender      = document.getElementsByName("gender");
+        let gendererror = document.getElementById("genderError");
+
+        let hobby       = document.getElementsByName("hobbycheckbox");
+        let hobbyerror  = document.getElementById("hobbyError");
+
+        let declaration = document.getElementById("declaration");
+        let button      = document.getElementById("submitBtn");
+
+        // Disable button on load
+        button.disabled = true;
+
+        // ── Name ──────────────────────────────────────────────
+        name.addEventListener("input", function () {
+            let value = name.value;
+            if (value === "") {
+                nameerror.innerHTML = "Name is required.";
+            } else if (value !== value.trimStart()) {
+                nameerror.innerHTML = "Name must not start with a space!";
+            } else if (value.trim().length < 3) {
+                nameerror.innerHTML = "Name must be at least 3 characters long.";
+            } else {
+                nameerror.innerHTML = "";
+            }
+            checkAllValid();
+        });
+
+        // ── Email ─────────────────────────────────────────────
+        email.addEventListener("input", function () {
+            let value = email.value;
+            if (value === "") {
+                emailerror.innerHTML = "Email is required.";
+            } else if (!value.includes("@") || !value.endsWith(".com")) {
+                emailerror.innerHTML = "Email is invalid!";
+            } else {
+                emailerror.innerHTML = "";
+            }
+            checkAllValid();
+        });
+
+        // ── Password ──────────────────────────────────────────
+        password.addEventListener("input", function () {
+            let value = password.value;
+            let letters  = (value.match(/[a-zA-Z]/g)    || []).length;
+            let numbers  = (value.match(/[0-9]/g)        || []).length;
+            let specials = (value.match(/[^a-zA-Z0-9]/g) || []).length;
+
+            if (value === "") {
+                passworderror.innerHTML = "Password is required.";
+            } else if (value.length < 8) {
+                passworderror.innerHTML = "Password must be at least 8 characters long.";
+            } else if (letters < 4) {
+                passworderror.innerHTML = "Password must contain at least 4 letters.";
+            } else if (numbers < 3) {
+                passworderror.innerHTML = "Password must contain at least 3 numbers.";
+            } else if (specials < 1) {
+                passworderror.innerHTML = "Password must contain at least one special character.";
+            } else {
+                passworderror.innerHTML = "";
+            }
+            checkAllValid();
+        });
+
+        // ── City ──────────────────────────────────────────────
+        city.addEventListener("change", function () {
+            if (city.value === "") {
+                cityerror.innerHTML = "City is required.";
+            } else {
+                cityerror.innerHTML = "";
+            }
+            checkAllValid();
+        });
+
+        // ── Gender ────────────────────────────────────────────
+        gender.forEach(function (radio) {
+            radio.addEventListener("change", function () {
+                let selected = document.querySelector('input[name="gender"]:checked');
+                if (!selected) {
+                    gendererror.innerHTML = "Gender is required.";
+                } else {
+                    gendererror.innerHTML = "";
+                }
+                checkAllValid();
+            });
+        });
+
+        // ── Hobbies ───────────────────────────────────────────
+        hobby.forEach(function (checkbox) {
+            checkbox.addEventListener("change", function () {
+                let selected = document.querySelectorAll('input[name="hobbycheckbox"]:checked');
+                if (selected.length === 0) {
+                    hobbyerror.innerHTML = "At least one hobby must be selected.";
+                } else {
+                    hobbyerror.innerHTML = "";
+                }
+                checkAllValid();
+            });
+        });
+
+        // ── Declaration ───────────────────────────────────────
+        declaration.addEventListener("change", function () {
+            checkAllValid();
+        });
+
+        // ── checkAllValid ─────────────────────────────────────
+        function checkAllValid() {
+            let nameOk  = name.value.trim().length >= 3 && name.value === name.value.trimStart();
+            let emailOk = email.value.includes("@") && email.value.endsWith(".com");
+
+            let pass     = password.value;
+            let letters  = (pass.match(/[a-zA-Z]/g)    || []).length;
+            let numbers  = (pass.match(/[0-9]/g)        || []).length;
+            let specials = (pass.match(/[^a-zA-Z0-9]/g) || []).length;
+            let passOk   = pass.length >= 8 && letters >= 4 && numbers >= 3 && specials >= 1;
+
+            let cityOk        = city.value !== "";
+            let genderOk      = !!document.querySelector('input[name="gender"]:checked');
+            let hobbyOk       = document.querySelectorAll('input[name="hobbycheckbox"]:checked').length > 0;
+            let declarationOk = declaration.checked;
+
+            button.disabled = !(nameOk && emailOk && passOk && cityOk && genderOk && hobbyOk && declarationOk);
+        }
+
+        // ── Form Submit ───────────────────────────────────────
+        let form = document.getElementById("registrationForm");
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            let nameOk  = name.value.trim().length >= 3;
+            let emailOk = email.value.includes("@") && email.value.endsWith(".com");
+            let pass    = password.value;
+            let passOk  = pass.length >= 8 &&
+                (pass.match(/[a-zA-Z]/g)    || []).length >= 4 &&
+                (pass.match(/[0-9]/g)        || []).length >= 3 &&
+                (pass.match(/[^a-zA-Z0-9]/g) || []).length >= 1;
+            let cityOk   = city.value !== "";
+            let genderOk = !!document.querySelector('input[name="gender"]:checked');
+            let hobbyOk  = document.querySelectorAll('input[name="hobbycheckbox"]:checked').length > 0;
+            let declarationOk = declaration.checked;
+
+            if (nameOk && emailOk && passOk && cityOk && genderOk && hobbyOk && declarationOk) {
+                window.location.href = "index1.html";
+            }
+        });
+
+    };
+    </script>
+</head>
+
+<body>
+    <div class="source">
+        <h1>Student Registration</h1><br>
+
+        <!-- FIX: form tag must WRAP the fields, not be inside .source but outside closing div -->
+        <form id="registrationForm">
+
+            <div class="cause">
+                <label><b>Name:</b></label>
+                <!-- FIX: type="name" is not valid — changed to type="text" -->
+                <input id="Name" type="text" placeholder="Enter your name"><br>
+                <small id="nameError" style="color: brown;"></small>
+            </div>
+
+            <div class="cause">
+                <label><b>Email:</b></label>
+                <!-- FIX: type="Email" is not valid — changed to type="email" -->
+                <input id="Email" type="email" placeholder="Enter your email"><br>
+                <small id="emailError" style="color: brown;"></small>
+            </div>
+
+            <div class="cause">
+                <label><b>Password:</b></label>
+                <!-- FIX: type="Password" is not valid — changed to type="password" -->
+                <input id="Password" type="password" placeholder="Enter your password"><br>
+                <small id="passwordError" style="color: brown;"></small>
+            </div>
+
+            <div class="cause">
+                <label><b>City:</b></label>
+                <!-- FIX: <select> does not take a type attribute — removed it -->
+                <select id="City">
+                    <option value="">Select a city</option>
+                    <option value="Islamabad">Islamabad</option>
+                    <option value="Lahore">Lahore</option>
+                    <option value="Karachi">Karachi</option>
+                </select>
+                <small id="cityError" style="color: brown;"></small>
+            </div>
+
+            <div class="cause">
+                <label><b>Gender:</b></label><br>
+                <input id="male" name="gender" type="radio" value="male">
+                <label style="display: inline;">Male</label><br>
+                <input id="female" name="gender" type="radio" value="female">
+                <label style="display: inline;">Female</label><br>
+                <small id="genderError" style="color: brown;"></small>
+            </div>
+
+            <div class="cause">
+                <label><b>Hobbies:</b></label><br>
+                <input name="hobbycheckbox" type="checkbox" value="reading">
+                <label style="display: inline;">Reading</label><br>
+                <input name="hobbycheckbox" type="checkbox" value="cooking">
+                <label style="display: inline;">Cooking</label><br>
+                <input name="hobbycheckbox" type="checkbox" value="painting">
+                <label style="display: inline;">Painting</label><br>
+                <input name="hobbycheckbox" type="checkbox" value="gardening">
+                <label style="display: inline;">Gardening</label><br>
+                <small id="hobbyError" style="color: brown;"></small>
+            </div>
+
+            <!-- FIX: Added missing declaration checkbox that JS references -->
+            <div class="cause">
+                <input type="checkbox" id="declaration">
+                <label style="display: inline;">I declare that the information provided is correct.</label>
+            </div>
+
+            <div class="cause">
+                <!-- FIX: Added id="submitBtn" so JS can find and disable the button -->
+                <button type="submit" id="submitBtn">Submit</button>
+            </div>
+
+        </form>
+    </div>
+</body>
+
+</html>
